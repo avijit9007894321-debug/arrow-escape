@@ -1,0 +1,17 @@
+{
+  "name": "arrow-escape",
+  "version": "1.0.0",
+  "description": "Minimalist offline Arrow Escape puzzle game with built-in AI puzzle generator",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
