@@ -1,0 +1,8 @@
+{
+  "appId": "com.arrowescape.puzzle",
+  "appName": "Arrow Escape",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f6f4ef"
+  }
+}
