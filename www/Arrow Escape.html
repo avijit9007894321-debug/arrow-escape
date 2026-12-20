@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arrow Escape</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.82);
+      --border: rgba(30, 36, 43, 0.12);
+      --text: #1e242b;
+      --muted: #64748b;
+      --accent: #2c4a52;
+      --danger: #d64545;
+      --gold: #c98a2e;
+      --success: #2a7b62;
+      --shadow: 0 10px 28px rgba(30, 36, 43, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 16px;
+      gap: 8px;
+    }
+
+    /* Top Header */
+    .header {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .mode-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(44, 74, 82, 0.12);
+      color: var(--accent);
+    }
+
+    .right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .coin-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Progress strip */
+    .meta-row {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      z-index: 10;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+
+    .ai-strip {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      z-index: 10;
+    }
+
+    .ai-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .ai-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .ai-auto-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .ai-auto-btn.on {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Canvas Stage */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 560px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #board-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Floating feedback pill */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 25;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.blocked {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .toast.hint {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    .combo-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Bottom Dock */
+    .footer {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      z-index: 10;
+    }
+
+    .diff-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      gap: 2px;
+    }
+
+    .diff-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .diff-tab.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, opacity 0.16s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: transparent;
+    }
+
+    .btn.accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .subtle-note {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+      transform: translateY(8px) scale(0.96);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-val.gold {
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .theme-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease;
+      text-align: left;
+    }
+
+    .theme-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .theme-card.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 1px var(--text);
+    }
+
+    .swatch {
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .theme-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .theme-meta.gold {
+      color: var(--gold);
+    }
+
+    .theme-meta.active-lbl {
+      color: var(--success);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    @media (max-width: 440px) {
+      .app { padding: 10px 10px 12px; }
+      .btn { padding: 9px 12px; font-size: 12px; }
+      .diff-tab { padding: 6px 10px; font-size: 11px; }
+      .level-pill, .coin-pill { padding: 6px 10px; font-size: 12px; }
+      .icon-btn { width: 34px; height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand-group">
+        <div class="level-pill">
+          <span id="level-label">Level 1</span>
+          <span id="mode-tag" class="mode-tag">Easy</span>
+        </div>
+      </div>
+
+      <div class="right-group">
+        <div class="coin-pill" title="Coins">
+          <span class="coin-dot"></span>
+          <span id="coin-count">50</span>
+        </div>
+        <button id="shop-btn" class="icon-btn" type="button" title="Themes" aria-label="Themes">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"></circle><circle cx="17.5" cy="10.5" r="1"></circle><circle cx="8.5" cy="7.5" r="1"></circle><circle cx="6.5" cy="12.5" r="1"></circle><path d="M12 2a10 10 0 0 0 0 20c1.4 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2a1.8 1.8 0 0 1 1.8-1.8H17a5 5 0 0 0 5-5c0-5-4.5-9-10-9z"></path></svg>
+        </button>
+        <button id="mute-btn" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound"></button>
+        <button id="reset-btn" class="icon-btn" type="button" title="Restart" aria-label="Restart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="meta-row">
+      <span id="remaining-label">0 left</span>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <span id="moves-label">0 moves</span>
+    </div>
+
+    <div class="ai-strip">
+      <div id="ai-chip" class="ai-chip" title="Generated &amp; verified by built-in AI solver">
+        <span class="ai-dot"></span>
+        <span id="ai-stats">AI &middot; Depth 1 &middot; 0% locked</span>
+      </div>
+      <button id="ai-auto-btn" class="ai-auto-btn on" type="button" title="Automatically generate the next puzzle after winning">
+        Auto-Next: ON
+      </button>
+    </div>
+
+    <main class="stage">
+      <canvas id="board-canvas"></canvas>
+      <div id="combo-badge" class="combo-badge">&times;2</div>
+    </main>
+
+    <footer class="footer">
+      <div class="diff-tabs" role="tablist" aria-label="Mode">
+        <button class="diff-tab active" type="button" data-diff="easy">Easy</button>
+        <button class="diff-tab" type="button" data-diff="medium">Medium</button>
+        <button class="diff-tab" type="button" data-diff="hard">Hard</button>
+        <button class="diff-tab" type="button" data-diff="master">Master</button>
+        <button class="diff-tab" type="button" data-diff="daily" id="daily-tab">Daily</button>
+      </div>
+
+      <div class="action-row">
+        <button id="undo-btn" class="btn" type="button" disabled>Undo</button>
+        <button id="hint-btn" class="btn accent" type="button">Hint</button>
+        <button id="new-btn" class="btn primary" type="button">AI Generate</button>
+      </div>
+
+      <div class="subtle-note">Clear every arrow off the board &bull; Works completely offline</div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Victory Modal -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card">
+      <h2 id="victory-title" class="modal-title">Solved</h2>
+      <p id="victory-sub" class="modal-sub">Clean sweep. Ready for the next board?</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-moves" class="stat-val">0</div>
+          <div class="stat-lbl">Moves</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-blocked" class="stat-val">0</div>
+          <div class="stat-lbl">Blocked</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-reward" class="stat-val gold">+20</div>
+          <div class="stat-lbl">Coins</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="replay-btn" class="btn" type="button">Replay</button>
+        <button id="next-btn" class="btn primary" type="button">Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Themes Modal -->
+  <div id="shop-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card">
+      <h2 id="shop-title" class="modal-title">Themes</h2>
+      <p class="modal-sub">Minimal palettes crafted for calm focus.</p>
+      <div id="themes-grid" class="themes-grid"></div>
+      <div class="modal-actions">
+        <button id="close-shop-btn" class="btn primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Themes (Refined Minimalist Palettes for Adults & Kids) ----------
+      const THEMES = {
+        paper: {
+          name: 'Paper Studio',
+          price: 0,
+          css: {
+            bg: '#f6f4ef',
+            surface: '#ffffff',
+            surfaceSoft: 'rgba(255,255,255,0.86)',
+            border: 'rgba(30,36,43,0.12)',
+            text: '#1e242b',
+            muted: '#64748b',
+            accent: '#2c4a52',
+            danger: '#d64545',
+            gold: '#c98a2e',
+            success: '#2a7b62'
+          },
+          boardBg: '#edeae2',
+          boardBorder: '#dcd7cb',
+          cellBg: '#e4e0d6',
+          dot: 'rgba(30,36,43,0.11)',
+          tileShadow: 'rgba(30,36,43,0.12)',
+          tileFill: ['#2c3e50', '#3f6a64', '#b86843', '#52607a'],
+          arrowInk: '#f8fafc',
+          hintRing: '#c98a2e',
+          blockRing: '#d64545',
+          pathGuide: 'rgba(30,36,43,0.22)',
+          swatch: 'linear-gradient(135deg, #f6f4ef 0%, #dcd7cb 45%, #2c3e50 100%)'
+        },
+        obsidian: {
+          name: 'Obsidian Ink',
+          price: 80,
+          css: {
+            bg: '#12151a',
+            surface: '#1b1f27',
+            surfaceSoft: 'rgba(27,31,39,0.88)',
+            border: 'rgba(241,245,249,0.12)',
+            text: '#f1f5f9',
+            muted: '#94a3b8',
+            accent: '#8ab4b8',
+            danger: '#e56b6f',
+            gold: '#e0b366',
+            success: '#5db396'
+          },
+          boardBg: '#191d24',
+          boardBorder: '#282e39',
+          cellBg: '#202630',
+          dot: 'rgba(241,245,249,0.08)',
+          tileShadow: 'rgba(0,0,0,0.38)',
+          tileFill: ['#e2e8f0', '#7ea8a2', '#d48c6a', '#93a3c7'],
+          arrowInk: '#12151a',
+          hintRing: '#e0b366',
+          blockRing: '#e56b6f',
+          pathGuide: 'rgba(241,245,249,0.22)',
+          swatch: 'linear-gradient(135deg, #12151a 0%, #282e39 48%, #e2e8f0 100%)'
+        },
+        sage: {
+          name: 'Sage Ceramic',
+          price: 120,
+          css: {
+            bg: '#eef2ee',
+            surface: '#f9fbf9',
+            surfaceSoft: 'rgba(249,251,249,0.88)',
+            border: 'rgba(37,56,48,0.13)',
+            text: '#22332c',
+            muted: '#5f736b',
+            accent: '#3e6b5b',
+            danger: '#c85a53',
+            gold: '#be8b3c',
+            success: '#2d7a5e'
+          },
+          boardBg: '#e1e8e2',
+          boardBorder: '#cdd7ce',
+          cellBg: '#d7e0d8',
+          dot: 'rgba(34,51,44,0.11)',
+          tileShadow: 'rgba(34,51,44,0.11)',
+          tileFill: ['#2e4d41', '#547a6b', '#a87852', '#4c5f6b'],
+          arrowInk: '#f4f7f4',
+          hintRing: '#be8b3c',
+          blockRing: '#c85a53',
+          pathGuide: 'rgba(34,51,44,0.22)',
+          swatch: 'linear-gradient(135deg, #eef2ee 0%, #c4d3c6 45%, #2e4d41 100%)'
+        },
+        sand: {
+          name: 'Nordic Sand',
+          price: 180,
+          css: {
+            bg: '#f2ece3',
+            surface: '#fbf8f3',
+            surfaceSoft: 'rgba(251,248,243,0.88)',
+            border: 'rgba(54,44,36,0.13)',
+            text: '#2f261f',
+            muted: '#7a6c60',
+            accent: '#8c5a3c',
+            danger: '#c44b43',
+            gold: '#c28a2e',
+            success: '#3d745f'
+          },
+          boardBg: '#e7dfd2',
+          boardBorder: '#d6cab8',
+          cellBg: '#ded4c5',
+          dot: 'rgba(47,38,31,0.10)',
+          tileShadow: 'rgba(47,38,31,0.12)',
+          tileFill: ['#364152', '#9e5d40', '#6b705c', '#5b4b43'],
+          arrowInk: '#fbf8f3',
+          hintRing: '#c28a2e',
+          blockRing: '#c44b43',
+          pathGuide: 'rgba(47,38,31,0.22)',
+          swatch: 'linear-gradient(135deg, #f2ece3 0%, #d6cab8 45%, #9e5d40 100%)'
+        }
+      };
+
+      const DIFF_CONFIG = {
+        easy:   { label: 'Easy',   size: 5, fillRatio: 0.80, candidates: 35, targetFree: 4, reward: 25 },
+        medium: { label: 'Medium', size: 6, fillRatio: 0.86, candidates: 48, targetFree: 3, reward: 40 },
+        hard:   { label: 'Hard',   size: 7, fillRatio: 0.90, candidates: 60, targetFree: 3, reward: 65 },
+        master: { label: 'Master', size: 8, fillRatio: 0.91, candidates: 70, targetFree: 2, reward: 95 },
+        daily:  { label: 'Daily',  size: 7, fillRatio: 0.92, candidates: 65, targetFree: 3, reward: 80 }
+      };
+
+      // Directions: 0 = Right (+1,0), 1 = Left (-1,0), 2 = Down (0,+1), 3 = Up (0,-1)
+      const DIRS = [
+        { dx: 1, dy: 0, angle: 0 },
+        { dx: -1, dy: 0, angle: Math.PI },
+        { dx: 0, dy: 1, angle: Math.PI / 2 },
+        { dx: 0, dy: -1, angle: -Math.PI / 2 }
+      ];
+
+      // ---------- Storage & Seeded RNG ----------
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function createSeededRng(seedStr) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return function () {
+          h += 0x6D2B79F5;
+          let t = h;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('arrow_escape_minimal_v1');
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              level: Number.isFinite(p.level) ? p.level : 1,
+              coins: Number.isFinite(p.coins) ? p.coins : 50,
+              muted: Boolean(p.muted),
+              dailyDate: typeof p.dailyDate === 'string' ? p.dailyDate : '',
+              dailyStreak: Number.isFinite(p.dailyStreak) ? p.dailyStreak : 0,
+              unlockedThemes: Array.isArray(p.unlockedThemes) ? p.unlockedThemes : ['paper'],
+              activeTheme: typeof p.activeTheme === 'string' && THEMES[p.activeTheme] ? p.activeTheme : 'paper',
+              autoNext: typeof p.autoNext === 'boolean' ? p.autoNext : true
+            };
+          }
+        } catch (e) {}
+        return {
+          level: 1,
+          coins: 50,
+          muted: false,
+          dailyDate: '',
+          dailyStreak: 0,
+          unlockedThemes: ['paper'],
+          activeTheme: 'paper',
+          autoNext: true
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem('arrow_escape_minimal_v1', JSON.stringify({
+            level: game.level,
+            coins: game.coins,
+            muted: sound.muted,
+            dailyDate: game.dailyDate,
+            dailyStreak: game.dailyStreak,
+            unlockedThemes: game.unlockedThemes,
+            activeTheme: game.activeTheme,
+            autoNext: game.autoNext
+          }));
+        } catch (e) {}
+      }
+
+      // ---------- Refined Web Audio (Calm Kalimba / Wood Chimes) ----------
+      const sound = {
+        ctx: null,
+        muted: false,
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        chime(freq, dur, vol, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+        escape(combo = 1) {
+          this.unlock();
+          const scale = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880];
+          const base = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
+          this.chime(base, 0.22, 0.11);
+          this.chime(base * 1.5, 0.16, 0.04, 0.025);
+        },
+        blocked() {
+          this.unlock();
+          this.chime(145, 0.11, 0.11);
+          this.chime(112, 0.13, 0.08, 0.035);
+        },
+        undo() {
+          this.unlock();
+          this.chime(360, 0.14, 0.07);
+          this.chime(290, 0.14, 0.05, 0.03);
+        },
+        hint() {
+          this.unlock();
+          this.chime(587.33, 0.18, 0.07);
+          this.chime(783.99, 0.24, 0.06, 0.06);
+        },
+        victory() {
+          this.unlock();
+          [392, 493.88, 587.33, 783.99].forEach((n, i) => {
+            this.chime(n, 0.36, 0.09, i * 0.08);
+          });
+        }
+      };
+
+      // ---------- State ----------
+      const saved = loadState();
+      sound.muted = saved.muted;
+
+      const game = {
+        level: saved.level,
+        coins: saved.coins,
+        difficulty: 'easy',
+        gridSize: 5,
+        arrows: [],
+        initialLayout: [],
+        history: [],
+        moves: 0,
+        mistakes: 0,
+        combo: 0,
+        dailyDate: saved.dailyDate,
+        dailyStreak: saved.dailyStreak,
+        unlockedThemes: saved.unlockedThemes,
+        activeTheme: saved.activeTheme,
+        won: false,
+        hintId: null,
+        hintTimer: 0,
+        hoverId: null,
+        autoNext: saved.autoNext,
+        autoTimer: null,
+        aiMeta: { depth: 1, lockedPct: 0, initialFree: 0, rating: 'Tricky', total: 0 }
+      };
+
+      const particles = [];
+
+      // ---------- Apply Theme ----------
+      function applyThemeCSS() {
+        const t = THEMES[game.activeTheme] || THEMES.paper;
+        const root = document.documentElement;
+        root.style.setProperty('--bg', t.css.bg);
+        root.style.setProperty('--surface', t.css.surface);
+        root.style.setProperty('--surface-soft', t.css.surfaceSoft);
+        root.style.setProperty('--border', t.css.border);
+        root.style.setProperty('--text', t.css.text);
+        root.style.setProperty('--muted', t.css.muted);
+        root.style.setProperty('--accent', t.css.accent);
+        root.style.setProperty('--danger', t.css.danger);
+        root.style.setProperty('--gold', t.css.gold);
+        root.style.setProperty('--success', t.css.success);
+      }
+
+      // ---------- Guaranteed-Solvable Reverse-Removal Generator ----------
+      function rayHitsMap(gx, gy, dirIdx, size, occupied) {
+        const d = DIRS[dirIdx];
+        let x = gx + d.dx;
+        let y = gy + d.dy;
+        while (x >= 0 && x < size && y >= 0 && y < size) {
+          if (occupied.has(x + ',' + y)) return occupied.get(x + ',' + y);
+          x += d.dx;
+          y += d.dy;
+        }
+        return null;
+      }
+
+      function analyzePuzzle(layout, size) {
+        // Wave-depth topological solver: verifies 100% solvability & measures exact difficulty
+        const remaining = new Map();
+        for (const a of layout) remaining.set(a.gx + ',' + a.gy, a);
+
+        let depth = 0;
+        let initialFree = 0;
+        let total = layout.length;
+
+        while (remaining.size > 0) {
+          const wave = [];
+          for (const a of remaining.values()) {
+            if (rayHitsMap(a.gx, a.gy, a.dir, size, remaining) === null) {
+              wave.push(a);
+            }
+          }
+          if (wave.length === 0) {
+            return { solvable: false, depth: 0, initialFree: 0, lockedPct: 100, rating: 'Invalid', total };
+          }
+          if (depth === 0) initialFree = wave.length;
+          depth++;
+          for (const a of wave) {
+            remaining.delete(a.gx + ',' + a.gy);
+          }
+        }
+
+        const lockedCount = Math.max(0, total - initialFree);
+        const lockedPct = total > 0 ? Math.round((lockedCount / total) * 100) : 0;
+        let rating = 'Tricky';
+        if (depth >= 12 || (lockedPct >= 88 && total >= 38)) rating = 'Brutal';
+        else if (depth >= 9 || lockedPct >= 82) rating = 'Expert';
+        else if (depth >= 6 || lockedPct >= 72) rating = 'Hard';
+
+        return { solvable: true, depth, initialFree, lockedPct, rating, total };
+      }
+
+      function buildReverseCandidate(size, fillRatio, rng) {
+        const target = Math.max(10, Math.round(size * size * fillRatio));
+        const occupied = new Map();
+        const placed = [];
+        const cells = [];
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            cells.push({ x, y });
+          }
+        }
+
+        let stuck = 0;
+        while (placed.length < target && stuck < 180) {
+          const empties = cells.filter(c => !occupied.has(c.x + ',' + c.y));
+          if (empties.length === 0) break;
+
+          // Bias toward cells that block existing arrows (builds deeper dependency chains)
+          let chosenCell = null;
+          let chosenDir = -1;
+          let bestCellScore = -1;
+
+          const sampleCount = Math.min(empties.length, 10);
+          for (let sIdx = 0; sIdx < sampleCount; sIdx++) {
+            const c = empties[Math.floor(rng() * empties.length)];
+            const dirs = [0, 1, 2, 3].sort(() => rng() - 0.5);
+            for (const di of dirs) {
+              if (rayHitsMap(c.x, c.y, di, size, occupied) === null) {
+                const opp = di === 0 ? 1 : di === 1 ? 0 : di === 2 ? 3 : 2;
+                const blocksHit = rayHitsMap(c.x, c.y, opp, size, occupied);
+                // Check perpendicular neighbors for denser, smarter knots
+                const perpA = (di + 2) % 4;
+                const perpB = (di + 3) % 4;
+                const crossBonus = (rayHitsMap(c.x, c.y, perpA, size, occupied) ? 0.9 : 0)
+                  + (rayHitsMap(c.x, c.y, perpB, size, occupied) ? 0.9 : 0);
+                // Slight bias toward center cells so edges stay tight
+                const centerDist = Math.abs(c.x - (size - 1) / 2) + Math.abs(c.y - (size - 1) / 2);
+                const centerBias = Math.max(0, 1.5 - centerDist * 0.35);
+                const score = (blocksHit ? 3.5 : 0) + crossBonus + centerBias + rng() * 0.9;
+                if (score > bestCellScore) {
+                  bestCellScore = score;
+                  chosenCell = c;
+                  chosenDir = di;
+                }
+              }
+            }
+          }
+
+          if (chosenCell && chosenDir !== -1) {
+            const entry = { id: placed.length + 1, gx: chosenCell.x, gy: chosenCell.y, dir: chosenDir };
+            placed.push(entry);
+            occupied.set(chosenCell.x + ',' + chosenCell.y, entry);
+            stuck = 0;
+          } else {
+            stuck++;
+          }
+        }
+        return placed;
+      }
+
+      function generateAIPuzzle(cfg, rng = Math.random) {
+        let bestLayout = null;
+        let bestMeta = null;
+        let bestScore = -1e9;
+
+        for (let i = 0; i < cfg.candidates; i++) {
+          const candidate = buildReverseCandidate(cfg.size, cfg.fillRatio, rng);
+          if (candidate.length < 8) continue;
+          const meta = analyzePuzzle(candidate, cfg.size);
+          if (!meta.solvable) continue;
+
+          // Score rewards: deep chain waves, high locked %, tight bottleneck opening (low initialFree)
+          const freePenalty = Math.max(0, meta.initialFree - cfg.targetFree) * 14;
+          const score =
+            meta.depth * 18 +
+            meta.lockedPct * 1.35 +
+            meta.total * 1.2 -
+            freePenalty;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestLayout = candidate;
+            bestMeta = meta;
+          }
+        }
+
+        if (!bestLayout) {
+          bestLayout = buildReverseCandidate(cfg.size, cfg.fillRatio, rng);
+          bestMeta = analyzePuzzle(bestLayout, cfg.size);
+        }
+        return { layout: bestLayout, meta: bestMeta };
+      }
+
+      function findBlocker(arrow) {
+        const d = DIRS[arrow.dir];
+        let x = arrow.gx + d.dx;
+        let y = arrow.gy + d.dy;
+        while (x >= 0 && x < game.gridSize && y >= 0 && y < game.gridSize) {
+          const hit = game.arrows.find(o => o.state === 'idle' && o.id !== arrow.id && o.gx === x && o.gy === y);
+          if (hit) return hit;
+          x += d.dx;
+          y += d.dy;
+        }
+        return null;
+      }
+
+      // ---------- Canvas Sizing & Coordinate Mapping ----------
+      const canvas = document.getElementById('board-canvas');
+      const ctx = canvas.getContext('2d');
+      const stageEl = canvas.parentElement;
+
+      const layout = {
+        width: 400,
+        height: 400,
+        boardSize: 340,
+        boardX: 30,
+        boardY: 30,
+        pad: 16,
+        cell: 60,
+        gap: 6
+      };
+
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        layout.width = Math.max(200, rect.width);
+        layout.height = Math.max(200, rect.height);
+        canvas.width = Math.round(layout.width * dpr);
+        canvas.height = Math.round(layout.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const maxDim = Math.min(layout.width, layout.height) - 12;
+        layout.boardSize = Math.max(220, Math.min(500, maxDim));
+        layout.boardX = (layout.width - layout.boardSize) / 2;
+        layout.boardY = (layout.height - layout.boardSize) / 2;
+        layout.pad = Math.round(layout.boardSize * 0.042);
+        const inner = layout.boardSize - layout.pad * 2;
+        layout.gap = Math.max(5, Math.round(inner * 0.018));
+        layout.cell = (inner - layout.gap * (game.gridSize - 1)) / game.gridSize;
+      }
+
+      function cellRect(gx, gy) {
+        return {
+          x: layout.boardX + layout.pad + gx * (layout.cell + layout.gap),
+          y: layout.boardY + layout.pad + gy * (layout.cell + layout.gap),
+          s: layout.cell
+        };
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function drawArrowGlyph(cx, cy, size, angle, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(2.4, size * 0.11);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const len = size * 0.28;
+        const head = size * 0.17;
+        ctx.beginPath();
+        ctx.moveTo(-len, 0);
+        ctx.lineTo(len, 0);
+        ctx.moveTo(len - head, -head);
+        ctx.lineTo(len, 0);
+        ctx.lineTo(len - head, head);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function spawnParticles(cx, cy, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 55 + Math.random() * 115;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 2 + Math.random() * 2.5,
+            color,
+            life: 0.34 + Math.random() * 0.2,
+            maxLife: 0.54
+          });
+        }
+      }
+
+      // ---------- UI Elements ----------
+      const levelLabel = document.getElementById('level-label');
+      const modeTag = document.getElementById('mode-tag');
+      const coinCount = document.getElementById('coin-count');
+      const remainingLabel = document.getElementById('remaining-label');
+      const movesLabel = document.getElementById('moves-label');
+      const progressFill = document.getElementById('progress-fill');
+      const comboBadge = document.getElementById('combo-badge');
+      const toastEl = document.getElementById('toast');
+      const undoBtn = document.getElementById('undo-btn');
+      const hintBtn = document.getElementById('hint-btn');
+      const newBtn = document.getElementById('new-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const shopBtn = document.getElementById('shop-btn');
+      const dailyTab = document.getElementById('daily-tab');
+      const aiStatsEl = document.getElementById('ai-stats');
+      const aiAutoBtn = document.getElementById('ai-auto-btn');
+      const diffTabs = document.querySelectorAll('.diff-tab');
+
+      const victoryModal = document.getElementById('victory-modal');
+      const victorySub = document.getElementById('victory-sub');
+      const statMoves = document.getElementById('stat-moves');
+      const statBlocked = document.getElementById('stat-blocked');
+      const statReward = document.getElementById('stat-reward');
+      const replayBtn = document.getElementById('replay-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      const shopModal = document.getElementById('shop-modal');
+      const themesGrid = document.getElementById('themes-grid');
+      const closeShopBtn = document.getElementById('close-shop-btn');
+
+      let toastTimer = null;
+      function showToast(msg, kind = '') {
+        toastEl.textContent = msg;
+        toastEl.className = 'toast show' + (kind ? ' ' + kind : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+      }
+
+      let comboTimer = null;
+      function showCombo(val) {
+        comboBadge.textContent = '\u00d7' + val;
+        comboBadge.classList.add('show');
+        clearTimeout(comboTimer);
+        comboTimer = setTimeout(() => comboBadge.classList.remove('show'), 1200);
+      }
+
+      function hideCombo() {
+        comboBadge.classList.remove('show');
+      }
+
+      function updateMuteIcon() {
+        muteBtn.innerHTML = sound.muted
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+      }
+
+      function updateHUD() {
+        const cfg = DIFF_CONFIG[game.difficulty];
+        const todayDone = game.dailyDate === getTodayKey();
+        dailyTab.textContent = todayDone ? '\u2713 Daily' : 'Daily';
+
+        levelLabel.textContent = game.difficulty === 'daily'
+          ? ('Daily' + (game.dailyStreak > 0 ? ' \u00b7 ' + game.dailyStreak + 'd' : ''))
+          : ('Level ' + game.level);
+        modeTag.textContent = cfg.label;
+        coinCount.textContent = String(game.coins);
+
+        const total = game.arrows.length;
+        const left = game.arrows.filter(a => a.state === 'idle' || a.state === 'blocked' || a.state === 'returning').length;
+        const done = Math.max(0, total - left);
+        remainingLabel.textContent = left + ' left';
+        movesLabel.textContent = game.moves + (game.moves === 1 ? ' move' : ' moves');
+        progressFill.style.width = (total > 0 ? (done / total) * 100 : 0) + '%';
+
+        undoBtn.disabled = game.history.length === 0 || game.won;
+        hintBtn.disabled = left === 0 || game.won;
+        if (game.aiMeta) {
+          aiStatsEl.textContent = 'AI · ' + game.aiMeta.rating + ' · Depth ' + game.aiMeta.depth + ' · ' + game.aiMeta.lockedPct + '% locked';
+        }
+        aiAutoBtn.classList.toggle('on', game.autoNext);
+        aiAutoBtn.textContent = game.autoNext ? 'Auto-Next: ON' : 'Auto-Next: OFF';
+        updateMuteIcon();
+
+        diffTabs.forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.diff === game.difficulty);
+        });
+      }
+
+      // ---------- Load / Reset / Start ----------
+      function loadLayout(items) {
+        game.arrows = items.map((item, idx) => ({
+          id: item.id,
+          gx: item.gx,
+          gy: item.gy,
+          dir: item.dir,
+          state: 'idle',
+          animTime: 0,
+          offsetX: 0,
+          offsetY: 0,
+          scale: 0.01,
+          alpha: 1,
+          spawnDelay: idx * 0.012,
+          spawnT: 0,
+          flashT: 0
+        }));
+        game.history = [];
+        game.moves = 0;
+        game.mistakes = 0;
+        game.combo = 0;
+        game.won = false;
+        game.hintId = null;
+        game.hintTimer = 0;
+        hideCombo();
+        victoryModal.classList.remove('open');
+        resizeCanvas();
+        updateHUD();
+      }
+
+      function startNewBoard(difficulty = game.difficulty) {
+        if (game.autoTimer) {
+          clearTimeout(game.autoTimer);
+          game.autoTimer = null;
+        }
+        game.difficulty = difficulty;
+        const cfg = DIFF_CONFIG[difficulty];
+        game.gridSize = cfg.size;
+        // Scale difficulty slightly higher as player levels up
+        const levelBoost = difficulty === 'daily' ? 0 : Math.min(0.05, Math.floor((game.level - 1) / 3) * 0.015);
+        const tunedCfg = Object.assign({}, cfg, {
+          fillRatio: Math.min(0.95, cfg.fillRatio + levelBoost)
+        });
+
+        let result;
+        if (difficulty === 'daily') {
+          const rng = createSeededRng('arrow-escape-daily-v2-' + getTodayKey());
+          result = generateAIPuzzle(tunedCfg, rng);
+        } else {
+          result = generateAIPuzzle(tunedCfg, Math.random);
+        }
+        game.initialLayout = result.layout;
+        game.aiMeta = result.meta;
+        loadLayout(game.initialLayout);
+      }
+
+      function resetBoard() {
+        loadLayout(game.initialLayout);
+        showToast('Board restarted');
+      }
+
+      // ---------- Gameplay Actions ----------
+      function tapArrow(arrow) {
+        if (game.won || !arrow || arrow.state !== 'idle') return;
+        sound.unlock();
+
+        if (game.hintId === arrow.id) {
+          game.hintId = null;
+          game.hintTimer = 0;
+        }
+
+        const blocker = findBlocker(arrow);
+        game.moves++;
+
+        if (!blocker) {
+          arrow.state = 'escaping';
+          arrow.animTime = 0;
+          game.combo++;
+          if (game.combo >= 2) showCombo(game.combo);
+          game.history.push(arrow.id);
+          sound.escape(game.combo);
+          const rect = cellRect(arrow.gx, arrow.gy);
+          const theme = THEMES[game.activeTheme] || THEMES.paper;
+          spawnParticles(rect.x + rect.s / 2, rect.y + rect.s / 2, theme.tileFill[arrow.dir], 10);
+          updateHUD();
+        } else {
+          arrow.state = 'blocked';
+          arrow.animTime = 0;
+          blocker.flashT = 0.4;
+          game.combo = 0;
+          hideCombo();
+          game.mistakes++;
+          sound.blocked();
+          showToast('Blocked', 'blocked');
+          updateHUD();
+        }
+      }
+
+      function undoMove() {
+        if (game.won || game.history.length === 0) return;
+        const id = game.history.pop();
+        const arrow = game.arrows.find(a => a.id === id);
+        if (!arrow) return;
+        sound.undo();
+        arrow.state = 'returning';
+        arrow.animTime = 0;
+        const d = DIRS[arrow.dir];
+        arrow.offsetX = d.dx * layout.cell * 2.2;
+        arrow.offsetY = d.dy * layout.cell * 2.2;
+        arrow.alpha = 0;
+        arrow.scale = 0.85;
+        updateHUD();
+      }
+
+      function showHint() {
+        if (game.won) return;
+        const free = game.arrows.filter(a => a.state === 'idle' && findBlocker(a) === null);
+        if (free.length === 0) return;
+        const pick = free[Math.floor(Math.random() * free.length)];
+        game.hintId = pick.id;
+        game.hintTimer = 3.0;
+        sound.hint();
+        showToast('Try the highlighted tile', 'hint');
+      }
+
+      function checkVictory() {
+        if (game.won) return;
+        const remaining = game.arrows.filter(a => a.state !== 'removed' && a.state !== 'escaping');
+        if (remaining.length === 0 && game.arrows.length > 0) {
+          game.won = true;
+          const cfg = DIFF_CONFIG[game.difficulty];
+          let earned = cfg.reward + (game.mistakes === 0 ? 10 : 0);
+          if (game.difficulty === 'daily') {
+            const today = getTodayKey();
+            if (game.dailyDate !== today) {
+              game.dailyDate = today;
+              game.dailyStreak = (game.dailyStreak || 0) + 1;
+              if (game.dailyStreak >= 2) earned += 15;
+            } else {
+              earned = 15;
+            }
+          }
+          game.coins += earned;
+          saveState();
+          sound.victory();
+          statMoves.textContent = String(game.moves);
+          statBlocked.textContent = String(game.mistakes);
+          statReward.textContent = '+' + earned;
+          victorySub.textContent = game.mistakes === 0
+            ? 'Flawless run. +10 perfect bonus.'
+            : 'Clean sweep. Ready for the next board?';
+          if (game.autoNext && game.difficulty !== 'daily') {
+            victorySub.textContent = 'AI generating next puzzle in 2s...';
+            game.autoTimer = setTimeout(() => {
+              victoryModal.classList.remove('open');
+              game.level++;
+              saveState();
+              startNewBoard(game.difficulty);
+              showToast('Level ' + game.level + ' · ' + game.aiMeta.rating, 'hint');
+            }, 2200);
+          }
+          setTimeout(() => {
+            victoryModal.classList.add('open');
+            updateHUD();
+          }, 260);
+        }
+      }
+
+      // ---------- Themes Shop ----------
+      function renderThemes() {
+        themesGrid.innerHTML = '';
+        Object.entries(THEMES).forEach(([key, t]) => {
+          const owned = game.unlockedThemes.includes(key);
+          const active = game.activeTheme === key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'theme-card' + (active ? ' active' : '');
+          btn.innerHTML =
+            '<div class="swatch" style="background:' + t.swatch + '"></div>' +
+            '<div class="theme-name">' + t.name + '</div>' +
+            '<div class="theme-meta ' + (active ? 'active-lbl' : owned ? '' : 'gold') + '">' +
+            (active ? 'Equipped' : owned ? 'Select' : (t.price + ' coins')) +
+            '</div>';
+          btn.addEventListener('click', () => {
+            sound.unlock();
+            if (owned) {
+              game.activeTheme = key;
+              saveState();
+              applyThemeCSS();
+              renderThemes();
+              showToast(t.name);
+            } else if (game.coins >= t.price) {
+              game.coins -= t.price;
+              game.unlockedThemes.push(key);
+              game.activeTheme = key;
+              saveState();
+              applyThemeCSS();
+              updateHUD();
+              renderThemes();
+              sound.hint();
+              showToast('Unlocked ' + t.name, 'hint');
+            } else {
+              sound.blocked();
+              showToast('Need ' + (t.price - game.coins) + ' more coins', 'blocked');
+            }
+          });
+          themesGrid.appendChild(btn);
+        });
+      }
+
+      // ---------- Event Listeners ----------
+      function hitTestArrow(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        for (const a of game.arrows) {
+          if (a.state !== 'idle') continue;
+          const r = cellRect(a.gx, a.gy);
+          if (px >= r.x && px <= r.x + r.s && py >= r.y && py <= r.y + r.s) {
+            return a;
+          }
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const hit = hitTestArrow(e.clientX, e.clientY);
+        game.hoverId = hit ? hit.id : null;
+        canvas.style.cursor = hit ? 'pointer' : 'default';
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        game.hoverId = null;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (victoryModal.classList.contains('open') || shopModal.classList.contains('open')) return;
+        const hit = hitTestArrow(e.clientX, e.clientY);
+        if (hit) tapArrow(hit);
+      });
+
+      undoBtn.addEventListener('click', () => { sound.unlock(); undoMove(); });
+      hintBtn.addEventListener('click', () => { sound.unlock(); showHint(); });
+      newBtn.addEventListener('click', () => {
+        sound.unlock();
+        startNewBoard(game.difficulty);
+        showToast('AI generated ' + game.aiMeta.rating + ' board (Depth ' + game.aiMeta.depth + ')', 'hint');
+      });
+      aiAutoBtn.addEventListener('click', () => {
+        sound.unlock();
+        game.autoNext = !game.autoNext;
+        saveState();
+        updateHUD();
+        showToast(game.autoNext ? 'Auto-Next enabled' : 'Auto-Next paused');
+      });
+      resetBtn.addEventListener('click', () => { sound.unlock(); resetBoard(); });
+      muteBtn.addEventListener('click', () => {
+        sound.unlock();
+        sound.muted = !sound.muted;
+        saveState();
+        updateHUD();
+      });
+
+      shopBtn.addEventListener('click', () => {
+        sound.unlock();
+        renderThemes();
+        shopModal.classList.add('open');
+      });
+
+      closeShopBtn.addEventListener('click', () => shopModal.classList.remove('open'));
+      shopModal.addEventListener('click', (e) => {
+        if (e.target === shopModal) shopModal.classList.remove('open');
+      });
+
+      replayBtn.addEventListener('click', () => { sound.unlock(); if (game.autoTimer) { clearTimeout(game.autoTimer); game.autoTimer = null; } resetBoard(); });
+      nextBtn.addEventListener('click', () => {
+        sound.unlock();
+        if (game.autoTimer) { clearTimeout(game.autoTimer); game.autoTimer = null; }
+        if (game.difficulty !== 'daily') {
+          game.level++;
+          saveState();
+        }
+        startNewBoard(game.difficulty);
+      });
+
+      diffTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          sound.unlock();
+          const d = tab.dataset.diff;
+          if (d && DIFF_CONFIG[d]) startNewBoard(d);
+        });
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Render & Animation Loop ----------
+      let lastTime = performance.now();
+      let rafId = null;
+
+      function frame(now) {
+        rafId = requestAnimationFrame(frame);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const theme = THEMES[game.activeTheme] || THEMES.paper;
+        ctx.clearRect(0, 0, layout.width, layout.height);
+
+        // Board container
+        ctx.save();
+        roundRectPath(layout.boardX, layout.boardY, layout.boardSize, layout.boardSize, 20);
+        ctx.fillStyle = theme.boardBg;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = theme.boardBorder;
+        ctx.stroke();
+        ctx.restore();
+
+        // Recessed grid cells & subtle dots
+        const cellRadius = Math.max(8, layout.cell * 0.2);
+        for (let y = 0; y < game.gridSize; y++) {
+          for (let x = 0; x < game.gridSize; x++) {
+            const r = cellRect(x, y);
+            roundRectPath(r.x, r.y, r.s, r.s, cellRadius);
+            ctx.fillStyle = theme.cellBg;
+            ctx.fill();
+
+            ctx.fillStyle = theme.dot;
+            ctx.beginPath();
+            ctx.arc(r.x + r.s / 2, r.y + r.s / 2, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Subtle dashed path preview for hovered arrow
+        if (game.hoverId !== null && !game.won) {
+          const ha = game.arrows.find(a => a.id === game.hoverId && a.state === 'idle');
+          if (ha) {
+            const d = DIRS[ha.dir];
+            const sr = cellRect(ha.gx, ha.gy);
+            const sx = sr.x + sr.s / 2;
+            const sy = sr.y + sr.s / 2;
+            const blocker = findBlocker(ha);
+            let ex, ey;
+            if (blocker) {
+              const br = cellRect(blocker.gx, blocker.gy);
+              ex = br.x + br.s / 2;
+              ey = br.y + br.s / 2;
+            } else {
+              ex = sx + d.dx * layout.boardSize;
+              ey = sy + d.dy * layout.boardSize;
+            }
+            ctx.save();
+            roundRectPath(layout.boardX + 4, layout.boardY + 4, layout.boardSize - 8, layout.boardSize - 8, 16);
+            ctx.clip();
+            ctx.strokeStyle = blocker ? theme.blockRing : theme.pathGuide;
+            ctx.globalAlpha = blocker ? 0.4 : 0.7;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Update hint timer
+        if (game.hintTimer > 0) {
+          game.hintTimer = Math.max(0, game.hintTimer - dt);
+          if (game.hintTimer === 0) game.hintId = null;
+        }
+
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.01);
+        let escapeDone = false;
+
+        // Draw arrows (escaping on top)
+        const ordered = game.arrows.slice().sort((a, b) => {
+          const rank = s => s === 'escaping' ? 2 : s === 'blocked' ? 1 : 0;
+          return rank(a.state) - rank(b.state);
+        });
+
+        for (const a of ordered) {
+          if (a.state === 'removed') continue;
+
+          // Spawn pop-in
+          if (a.spawnT < 1) {
+            if (a.spawnDelay > 0) {
+              a.spawnDelay -= dt;
+              continue;
+            }
+            a.spawnT = Math.min(1, a.spawnT + dt * 5.2);
+            const t = a.spawnT;
+            a.scale = 1 - Math.pow(1 - t, 3);
+          }
+
+          if (a.flashT > 0) {
+            a.flashT = Math.max(0, a.flashT - dt);
+          }
+
+          if (a.state === 'escaping') {
+            a.animTime += dt;
+            const t = a.animTime;
+            const d = DIRS[a.dir];
+            const dist = (t * t * 18 + t * 2.2) * layout.cell;
+            a.offsetX = d.dx * dist;
+            a.offsetY = d.dy * dist;
+            a.alpha = Math.max(0, 1 - Math.max(0, (t - 0.12) * 4.2));
+            a.scale = 1 - Math.min(0.18, t * 0.5);
+            if (t >= 0.34) {
+              a.state = 'removed';
+              escapeDone = true;
+              continue;
+            }
+          } else if (a.state === 'blocked') {
+            a.animTime += dt;
+            const t = Math.min(1, a.animTime / 0.24);
+            const d = DIRS[a.dir];
+            const bump = Math.sin(t * Math.PI) * layout.cell * 0.18;
+            a.offsetX = d.dx * bump;
+            a.offsetY = d.dy * bump;
+            a.alpha = 1;
+            if (t >= 1) {
+              a.state = 'idle';
+              a.offsetX = 0;
+              a.offsetY = 0;
+            }
+          } else if (a.state === 'returning') {
+            a.animTime += dt;
+            const t = Math.min(1, a.animTime / 0.22);
+            const ease = 1 - Math.pow(1 - t, 3);
+            const d = DIRS[a.dir];
+            a.offsetX = d.dx * layout.cell * 2.2 * (1 - ease);
+            a.offsetY = d.dy * layout.cell * 2.2 * (1 - ease);
+            a.alpha = ease;
+            a.scale = 0.85 + 0.15 * ease;
+            if (t >= 1) {
+              a.state = 'idle';
+              a.offsetX = 0;
+              a.offsetY = 0;
+              a.alpha = 1;
+              a.scale = 1;
+            }
+          } else if (a.state === 'idle' && a.spawnT >= 1) {
+            const targetScale = game.hoverId === a.id ? 1.04 : 1.0;
+            a.scale += (targetScale - a.scale) * Math.min(1, dt * 16);
+          }
+
+          const r = cellRect(a.gx, a.gy);
+          const cx = r.x + r.s / 2 + a.offsetX;
+          const cy = r.y + r.s / 2 + a.offsetY;
+          const w = r.s * a.scale;
+
+          ctx.save();
+          ctx.globalAlpha = a.alpha;
+
+          // Subtle soft elevation shadow
+          ctx.shadowColor = theme.tileShadow;
+          ctx.shadowBlur = a.state === 'idle' ? 8 : 14;
+          ctx.shadowOffsetY = 3;
+
+          roundRectPath(cx - w / 2, cy - w / 2, w, w, Math.max(8, w * 0.22));
+          ctx.fillStyle = theme.tileFill[a.dir];
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+
+          // Highlight ring for Hint or Blocked flash
+          if (a.state === 'idle' && game.hintId === a.id) {
+            roundRectPath(cx - w / 2 - 2, cy - w / 2 - 2, w + 4, w + 4, Math.max(9, w * 0.24));
+            ctx.strokeStyle = theme.hintRing;
+            ctx.lineWidth = 2.5 + pulse * 1.5;
+            ctx.stroke();
+          } else if (a.flashT > 0 || a.state === 'blocked') {
+            roundRectPath(cx - w / 2 - 1, cy - w / 2 - 1, w + 2, w + 2, Math.max(9, w * 0.23));
+            ctx.strokeStyle = theme.blockRing;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          drawArrowGlyph(cx, cy, w, DIRS[a.dir].angle, theme.arrowInk);
+          ctx.restore();
+        }
+
+        if (escapeDone) {
+          updateHUD();
+          checkVictory();
+        }
+
+        // Minimal particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife) * 0.85;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // ---------- Init ----------
+      window.addEventListener('load', () => {
+        applyThemeCSS();
+        startNewBoard('easy');
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+      });
+    })();
+  </script>
+</body>
+</html>
